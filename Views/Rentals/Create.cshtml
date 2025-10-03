@@ -1,0 +1,160 @@
+@model ComicSystem.ViewModels.RentalCreateViewModel
+@using System.Text.Json
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Create Rental";
+    var customers = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Customers;
+
+    // ViewBag.Books = IEnumerable<{ Id, Title, PricePerDay }>
+    var books = (IEnumerable<dynamic>)ViewBag.Books;
+
+    // Invariant để render data-price chuẩn dấu chấm
+    var inv = CultureInfo.InvariantCulture;
+
+    // Cho JS nếu cần
+    var booksJson = JsonSerializer.Serialize(
+        books.Select(b => new { Id = (int)b.Id, Title = (string)b.Title, PricePerDay = (decimal)b.PricePerDay })
+    );
+}
+
+<h2>Create Rental</h2>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Customer</label>
+        <select asp-for="CustomerId" class="form-select" asp-items="customers"></select>
+        <span asp-validation-for="CustomerId" class="text-danger"></span>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Rental Date</label>
+            <input asp-for="RentalDate" type="date" class="form-control" />
+            <span asp-validation-for="RentalDate" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Return Date</label>
+            <input asp-for="ReturnDate" type="date" class="form-control" />
+            <span asp-validation-for="ReturnDate" class="text-danger"></span>
+        </div>
+    </div>
+
+    <hr />
+    <h4>Items</h4>
+    <table class="table" id="itemsTable">
+        <thead>
+            <tr>
+                <th style="width:45%">Book</th>
+                <th style="width:15%">Qty</th>
+                <th style="width:20%">Price/Day</th>
+                <th style="width:20%"></th>
+            </tr>
+        </thead>
+        <tbody>
+        @for (int i = 0; i < Model.Items.Count; i++)
+        {
+            <tr>
+                <td>
+                    <!-- KHÔNG dùng asp-items để có data-price -->
+                    <select class="form-select book-select" name="Items[@i].ComicBookId">
+                        <option value="">-- select --</option>
+                        @foreach (var b in books)
+                        {
+                            <option value="@b.Id" data-price="@(((decimal)b.PricePerDay).ToString(inv))">
+                                @b.Title
+                            </option>
+                        }
+                    </select>
+                    <span asp-validation-for="Items[@i].ComicBookId" class="text-danger"></span>
+                </td>
+                <td>
+                    <input class="form-control qty-input" name="Items[@i].Quantity" type="number" min="1" value="@Model.Items[i].Quantity" />
+                    <span asp-validation-for="Items[@i].Quantity" class="text-danger"></span>
+                </td>
+                <td>
+                    <!-- readonly: hiển thị đúng giá từ ComicBook, không cho sửa -->
+                    <input class="form-control price-input" name="Items[@i].PricePerDay" type="number" step="0.01" readonly value="" />
+                </td>
+                <td>
+                    <button type="button" class="btn btn-outline-danger" onclick="removeRow(this)">Remove</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary" onclick="addRow()">+ Add Book</button>
+
+    <hr />
+    <button type="submit" class="btn btn-primary">Create Rental</button>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-link">Cancel</a>
+</form>
+
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Event delegation: mọi <select.book-select> đổi giá trị đều fill giá
+        document.getElementById('itemsTable').addEventListener('change', function (e) {
+            if (e.target && e.target.classList.contains('book-select')) {
+                const row = e.target.closest('tr');
+                const priceInput = row.querySelector('.price-input');
+                const opt = e.target.selectedOptions[0];
+                const raw = opt ? opt.getAttribute('data-price') : '';
+                // raw đã là định dạng invariant (dấu chấm)
+                priceInput.value = raw ? (parseFloat(raw)).toFixed(2) : '';
+            }
+        });
+
+        function addRow() {
+            const tbody = document.querySelector('#itemsTable tbody');
+            const idx = tbody.children.length;
+
+            // optionsHtml render từ server để có data-price
+            const optionsHtml = `
+                <option value="">-- select --</option>
+                ${Array.from(document.querySelectorAll('.book-select option'))
+                    .slice(1) // bỏ option đầu "-- select --" của dòng hiện tại
+                    .map(o => `<option value="${o.value}" data-price="${o.getAttribute('data-price')}">${o.textContent}</option>`)
+                    .join('')}
+            `;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>
+                    <select class="form-select book-select" name="Items[${idx}].ComicBookId">
+                        ${optionsHtml}
+                    </select>
+                </td>
+                <td>
+                    <input class="form-control qty-input" name="Items[${idx}].Quantity" type="number" min="1" value="1" />
+                </td>
+                <td>
+                    <input class="form-control price-input" name="Items[${idx}].PricePerDay" type="number" step="0.01" readonly value="" />
+                </td>
+                <td>
+                    <button type="button" class="btn btn-outline-danger" onclick="removeRow(this)">Remove</button>
+                </td>`;
+            tbody.appendChild(tr);
+        }
+
+        function removeRow(btn){
+            const tr = btn.closest('tr');
+            tr.parentNode.removeChild(tr);
+            reindexRows();
+        }
+
+        function reindexRows() {
+            const rows = document.querySelectorAll('#itemsTable tbody tr');
+            rows.forEach((tr, idx) => {
+                tr.querySelectorAll('select, input').forEach(el => {
+                    const name = el.getAttribute('name');
+                    if (!name) return;
+                    el.setAttribute('name', name.replace(/Items\[\d+\]/, `Items[${idx}]`));
+                });
+            });
+        }
+    </script>
+}

@@ -1,0 +1,28 @@
+@model IEnumerable<ComicSystem.Controllers.ReportsController.ReportRow>
+@{
+    ViewData["Title"] = "Report Result";
+    int i = 1;
+}
+<h2>Report Result</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>No</th><th>Book</th><th>Rental Date</th><th>Return Date</th><th>Customer</th><th>Qty</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+        <tr>
+            <td>@i</td>
+            <td>@r.BookName</td>
+            <td>@r.RentalDate.ToString("dd/MM/yyyy")</td>
+            <td>@r.ReturnDate.ToString("dd/MM/yyyy")</td>
+            <td>@r.CustomerName</td>
+            <td>@r.Quantity</td>
+        </tr>
+        i++;
+    }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

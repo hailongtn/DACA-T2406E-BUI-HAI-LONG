@@ -1,0 +1,30 @@
+# Build / IDE
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+
+# Logs / temps
+*.log
+*.svclog
+*.pidb
+*.mdb
+
+# Publish artifacts
+*.pubxml
+*.pubxml.user
+
+# Rider / VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+# EF design-time
+Migrations/obj/
+
+# Secrets (nếu dùng)
+secrets.json

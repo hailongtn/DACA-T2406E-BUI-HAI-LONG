@@ -1,0 +1,13 @@
+@model ComicSystem.Models.ComicBook
+@{
+    ViewData["Title"] = "Delete Comic Book";
+}
+<h2>Delete Comic Book</h2>
+<p>Are you sure you want to delete <strong>@Model.Title</strong>?</p>
+
+<form asp-action="Delete" method="post">   <!-- 👈 Sửa ở đây -->
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <button class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

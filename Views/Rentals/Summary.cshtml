@@ -1,0 +1,60 @@
+@model ComicSystem.Models.Rental
+@{
+    ViewData["Title"] = "Rental Summary";
+    var days = (Model.ReturnDate - Model.RentalDate).Days;
+}
+
+<h2>Rental Summary</h2>
+
+<div class="card p-3">
+    <h5>Customer: <strong>@Model.Customer?.FullName</strong></h5>
+    <p>
+        Phone: @Model.Customer?.PhoneNumber <br />
+        Rental Date: @Model.RentalDate:dd/MM/yyyy <br />
+        Return Date: @Model.ReturnDate:dd/MM/yyyy <br />
+        Total Days: <strong>@days</strong>
+    </p>
+</div>
+
+<hr />
+<h4>Books Rented</h4>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Book</th>
+            <th>Qty</th>
+            <th>Price/Day</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            int i = 1;
+            decimal total = 0;
+        }
+        @foreach (var item in Model.Details)
+        {
+            var lineTotal = item.PricePerDay * item.Quantity * days;
+            total += lineTotal;
+            <tr>
+                <td>@i</td>
+                <td>@item.ComicBook?.Title</td>
+                <td>@item.Quantity</td>
+                <td>@item.PricePerDay</td>
+                <td>@lineTotal.ToString("0.00")</td>
+            </tr>
+            i++;
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th colspan="4" class="text-end">Grand Total</th>
+            <th>@total.ToString("0.00")</th>
+        </tr>
+    </tfoot>
+</table>
+
+<a asp-controller="ComicBooks" asp-action="Index" class="btn btn-secondary">Back to Books</a>
+<a asp-controller="Reports" asp-action="Index" class="btn btn-primary">View Reports</a>

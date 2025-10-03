@@ -1,0 +1,12 @@
+@model ComicSystem.Models.Customer
+@{
+    ViewData["Title"] = "Register Customer";
+}
+<h2>Register Customer</h2>
+<form asp-action="Register" method="post">
+    <div class="mb-3"><label asp-for="FullName"></label><input asp-for="FullName" class="form-control" /></div>
+    <div class="mb-3"><label asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" class="form-control" /></div>
+    <button class="btn btn-primary">Register</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

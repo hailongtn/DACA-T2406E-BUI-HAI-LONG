@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+<div class="text-center">
+    <h1 class="display-5">Welcome to Comic Rental System</h1>
+    <p class="lead">Manage your comic books, customers and rentals easily.</p>
+    <hr />
+    <a class="btn btn-primary" asp-controller="ComicBooks" asp-action="Index">Manage Books</a>
+    <a class="btn btn-success" asp-controller="Customers" asp-action="Register">Register Customer</a>
+    <a class="btn btn-warning" asp-controller="Rentals" asp-action="Create">Create Rental</a>
+</div>
